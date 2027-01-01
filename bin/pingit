@@ -466,8 +466,15 @@ if __name__ == '__main__':
                         talked = True
                         info('%s has no commits yet' %(status, ))
                 else:
-                    # check if behind any remote
                     for remote in repo.remotes:
+                        if branch.name not in remote.refs:
+                            talked = True
+                            warning('%s has no local ref for %s/%s. The '
+                                    'branch may not have been pushed yet' % (
+                                        status, remote, branch
+                                    ))
+                            continue
+
                         commits_behind = list(repo.iter_commits(
                             '%s..%s/%s'% (branch, remote, branch)
                         ))
@@ -477,8 +484,6 @@ if __name__ == '__main__':
                                 status, remote, len(commits_behind)
                             ))
 
-                    # check if ahead of any remote
-                    for remote in repo.remotes:
                         commits_ahead = list(repo.iter_commits(
                             '%s/%s..%s'% (remote, branch, branch)
                         ))
